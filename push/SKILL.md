@@ -47,31 +47,21 @@ Analyze the recent commit messages and identify the naming convention (e.g., con
    )"
    ```
 
-## Step 5 — Detect rebase
+## Step 5 — Push
 
-Check if the branch has diverged from its remote tracking branch:
-
-```
-git rev-list --left-right --count HEAD...@{upstream} 2>/dev/null
-```
-
-If both sides are non-zero, the branch was rebased and a force push is needed.
-
-## Step 6 — Push
-
-If the branch was rebased (detected in Step 5), use:
-```
-git push --force-with-lease --set-upstream origin HEAD
-```
-
-Otherwise, use a normal push:
+Attempt a normal push first:
 ```
 git push --set-upstream origin HEAD
 ```
 
-If the push fails, diagnose and report the error.
+If it fails because the branch has diverged (e.g., after a rebase), retry with:
+```
+git push --force-with-lease --set-upstream origin HEAD
+```
 
-## Step 7 — Open MR link (first commit on branch only)
+If it fails for any other reason, diagnose and report the error.
+
+## Step 6 — Open MR link (first commit on branch only)
 
 Determine if this is the first commit on the branch by checking if the remote tracking branch existed before the push. Use:
 
